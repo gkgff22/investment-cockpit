@@ -1,0 +1,66 @@
+<h2>市場數據 API 組合</h2>
+<p class="subtitle">這決定了價格延遲、資料豐富度和每月花費。你傾向哪種？</p>
+
+<div class="options">
+
+  <div class="option" data-choice="all-free" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>全免費方案</h3>
+      <p>
+        <strong>股價：</strong> Yahoo Finance（非官方，15分延遲）<br/>
+        <strong>新聞：</strong> NewsAPI 免費版（100次/天）<br/>
+        <strong>總經指標：</strong> FRED API（免費，涵蓋 CPI/Fed Rate/GDP）<br/>
+        <strong>加密/情緒：</strong> Fear &amp; Greed Index 公開 API<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ $0/月</strong><br/>
+        <span style="color:#f87171">✗ 15 分鐘延遲，部分 API 有呼叫限制</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="freemium" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>免費 + 一個付費（推薦）</h3>
+      <p>
+        <strong>股價：</strong> Polygon.io 免費版（實時延遲 15 分）或付費（$29/月實時）<br/>
+        <strong>新聞：</strong> Polygon.io 新聞 + Finnhub 免費版<br/>
+        <strong>財報日曆：</strong> Finnhub 免費（60次/分）<br/>
+        <strong>總經指標：</strong> FRED API（免費）<br/>
+        <strong>板塊資金流：</strong> Finviz 爬蟲 or ETF 成分股計算<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ 免費版夠用，有需要再升</strong><br/>
+        <span style="color:#fbbf24">△ $0 ~ $29/月</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="paid" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>付費完整方案</h3>
+      <p>
+        <strong>股價：</strong> Polygon.io Starter（$29/月，實時）<br/>
+        <strong>新聞 + 情緒：</strong> Benzinga Pro API 或 Alpha Vantage 付費<br/>
+        <strong>板塊熱點：</strong> Unusual Whales API（$30/月）<br/>
+        <strong>總經：</strong> FRED API（免費）<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ 實時數據，最豐富</strong><br/>
+        <span style="color:#f87171">✗ $60–100+/月</span>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:20px;background:#1e2530;border-radius:8px;padding:16px;">
+  <p class="label">補充說明</p>
+  <p style="font-size:13px;color:#94a3b8;margin-top:8px;line-height:1.6;">
+    對個人投資監控來說，<strong style="color:#e2e8f0;">15 分鐘延遲通常夠用</strong>（除非你是短線交易）。<br/>
+    FRED API 完全免費且資料完整，涵蓋 Fed 利率、CPI、GDP、失業率等所有總經指標。<br/>
+    財報日曆和 FED 會議日期可從 Finnhub 免費取得。
+  </p>
+</div>
+
+<p class="subtitle" style="margin-top:16px;">點選你的偏好。</p>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>系統設計 — 架構總覽</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d0f14; color: #e2e8f0; font-family: -apple-system, sans-serif; font-size: 13px; padding: 28px 32px; line-height: 1.6; }
+h2 { font-size: 20px; font-weight: 300; color: #f1f5f9; margin-bottom: 6px; }
+.sub { font-size: 11px; color: #4a5568; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 28px; }
+
+.section { margin-bottom: 32px; }
+.section-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #60a5fa; margin-bottom: 14px; border-bottom: 1px solid #1e2530; padding-bottom: 8px; }
+
+/* Architecture diagram */
+.arch { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; gap: 0; align-items: center; }
+.layer { background: #131720; border: 1px solid #1e2530; border-radius: 8px; padding: 14px; }
+.layer-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #60a5fa; margin-bottom: 10px; }
+.layer-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #1a2030; font-size: 11px; color: #94a3b8; }
+.layer-item:last-child { border-bottom: none; }
+.layer-icon { font-size: 14px; }
+.arrow { text-align: center; color: #2d3a50; font-size: 20px; }
+
+/* Cron table */
+.cron-table { width: 100%; border-collapse: collapse; }
+.cron-table th { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #4a5568; text-align: left; padding: 6px 10px; border-bottom: 1px solid #1e2530; }
+.cron-table td { padding: 8px 10px; border-bottom: 1px solid #131720; font-size: 11px; color: #94a3b8; vertical-align: top; }
+.cron-table tr:hover td { background: #131720; }
+.tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 9px; font-weight: 500; }
+.tag-cron   { background: #1a2d1a; color: #4ade80; }
+.tag-webhook { background: #1a1040; color: #a78bfa; }
+.tag-ondemand { background: #0e2040; color: #60a5fa; }
+
+/* Data flow */
+.flow { display: flex; flex-direction: column; gap: 6px; }
+.flow-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; background: #131720; border-radius: 6px; border-left: 2px solid #1e2530; }
+.flow-num { font-size: 10px; color: #60a5fa; font-weight: 600; width: 18px; flex-shrink: 0; margin-top: 1px; }
+.flow-text { font-size: 11.5px; color: #94a3b8; }
+.flow-text strong { color: #e2e8f0; }
+
+/* Supabase tables */
+.db-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.db-table { background: #131720; border: 1px solid #1e2530; border-radius: 6px; padding: 10px 12px; }
+.db-table-name { font-size: 10px; font-weight: 600; color: #60a5fa; margin-bottom: 8px; font-family: monospace; }
+.db-col { display: flex; justify-content: space-between; font-size: 10px; padding: 3px 0; border-bottom: 1px solid #1a2030; color: #94a3b8; }
+.db-col:last-child { border-bottom: none; }
+.db-type { color: #4a5568; font-family: monospace; font-size: 9px; }
+.db-pk { color: #fbbf24; font-size: 8px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<h2>系統設計 — 架構總覽</h2>
+<div class="sub">Investment Cockpit · MVP Design</div>
+
+<!-- Architecture -->
+<div class="section">
+  <div class="section-title">01 · 三層架構</div>
+  <div class="arch">
+    <div class="layer">
+      <div class="layer-title">外部資料源</div>
+      <div class="layer-item"><span class="layer-icon">📊</span>Finnhub — 股價 / 新聞 / 財報日曆</div>
+      <div class="layer-item"><span class="layer-icon">🏦</span>FRED API — 總經指標</div>
+      <div class="layer-item"><span class="layer-icon">📈</span>Polygon.io — 板塊 ETF 資金流</div>
+      <div class="layer-item"><span class="layer-icon">😱</span>Fear &amp; Greed Index — 市場情緒</div>
+      <div class="layer-item"><span class="layer-icon">📁</span>Firstrade CSV — 持倉匯入</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="layer">
+      <div class="layer-title">後端 (Vercel + Supabase)</div>
+      <div class="layer-item"><span class="layer-icon">⏱</span>Vercel Cron — 定時抓取資料</div>
+      <div class="layer-item"><span class="layer-icon">🗄</span>Supabase DB — 持倉 / 快取</div>
+      <div class="layer-item"><span class="layer-icon">🔌</span>Next.js API Routes — 資料端點</div>
+      <div class="layer-item"><span class="layer-icon">✈️</span>Telegram Webhook — 推播觸發</div>
+      <div class="layer-item"><span class="layer-icon">🔔</span>Alert Engine — 條件判斷</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="layer">
+      <div class="layer-title">前端 (Next.js App)</div>
+      <div class="layer-item"><span class="layer-icon">📋</span>Dashboard — 主總覽頁</div>
+      <div class="layer-item"><span class="layer-icon">💼</span>Portfolio — 持倉管理</div>
+      <div class="layer-item"><span class="layer-icon">🗞</span>News — 新聞牆</div>
+      <div class="layer-item"><span class="layer-icon">🌡</span>Sectors — 板塊熱力圖</div>
+      <div class="layer-item"><span class="layer-icon">💸</span>Flow — 資金流向圖</div>
+    </div>
+  </div>
+</div>
+
+<!-- Cron Jobs -->
+<div class="section">
+  <div class="section-title">02 · 背景排程</div>
+  <table class="cron-table">
+    <tr>
+      <th>Job</th>
+      <th>頻率</th>
+      <th>做什麼</th>
+      <th>API 來源</th>
+    </tr>
+    <tr>
+      <td><span class="tag tag-cron">CRON</span> price-sync</td>
+      <td>每小時</td>
+      <td>更新所有持倉股票市價、計算當日 P&L</td>
+      <td>Finnhub</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-cron">CRON</span> news-fetch</td>
+      <td>每小時</td>
+      <td>抓持倉相關新聞，去重存入 DB</td>
+      <td>Finnhub + Polygon</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-cron">CRON</span> sector-flow</td>
+      <td>每 6 小時</td>
+      <td>ETF 資金流向（SPY/QQQ/XLK 等）、板塊擁擠度計算</td>
+      <td>Polygon.io</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-cron">CRON</span> macro-fetch</td>
+      <td>每日一次</td>
+      <td>FRED 總經指標（CPI/利率/GDP/VIX）</td>
+      <td>FRED API</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-cron">CRON</span> alert-check</td>
+      <td>每小時</td>
+      <td>檢查警報條件 → 觸發 Telegram</td>
+      <td>Supabase DB</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-webhook">WEBHOOK</span> tg-command</td>
+      <td>即時</td>
+      <td>處理 Telegram 指令（/portfolio /news /alert）</td>
+      <td>Telegram Bot API</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-ondemand">ON-DEMAND</span> csv-import</td>
+      <td>手動觸發</td>
+      <td>解析 Firstrade CSV，同步持倉資料</td>
+      <td>—</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Data Model -->
+<div class="section">
+  <div class="section-title">03 · Supabase 資料庫結構</div>
+  <div class="db-grid">
+    <div class="db-table">
+      <div class="db-table-name">holdings</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>ticker</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>shares</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>cost_basis</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>current_price</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>sector</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>updated_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-name">news_items</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>headline</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>summary</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>tickers</span><span class="db-type">text[]</span></div>
+      <div class="db-col"><span>category</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>source</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>published_at</span><span class="db-type">timestamptz</span></div>
+      <div class="db-col"><span>url</span><span class="db-type">text</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-name">market_snapshots</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>type</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>key</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>value</span><span class="db-type">jsonb</span></div>
+      <div class="db-col"><span>fetched_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-name">sector_data</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>sector</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>crowding_score</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>percentile</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>flow_1d</span><span class="db-type">numeric</span></div>
+      <div class="db-col"><span>etf_ticker</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>snapshot_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-name">alerts</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>type</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>ticker</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>condition</span><span class="db-type">jsonb</span></div>
+      <div class="db-col"><span>enabled</span><span class="db-type">bool</span></div>
+      <div class="db-col"><span>last_fired_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-name">events_calendar</div>
+      <div class="db-col"><span>id <span class="db-pk">PK</span></span><span class="db-type">uuid</span></div>
+      <div class="db-col"><span>type</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>ticker</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>title</span><span class="db-type">text</span></div>
+      <div class="db-col"><span>event_date</span><span class="db-type">date</span></div>
+      <div class="db-col"><span>notified</span><span class="db-type">bool</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Flow -->
+<div class="section">
+  <div class="section-title">04 · Telegram 推播邏輯</div>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-text"><strong>alert-check Cron</strong> 每小時執行，查詢 DB 的 holdings + events_calendar + market_snapshots</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-text">比對條件：持倉跌幅 &gt;3% / 財報前 24hr / FED 前 48hr / 板塊擁擠新高</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-text">條件成立 → 呼叫 <strong>Telegram Bot API</strong> sendMessage，推送格式化訊息給你的 chat_id</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-text">更新 alerts.last_fired_at，防止同一事件重複推播（冷卻 4hr）</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-text">你在 Telegram 傳 <strong>/portfolio</strong> 或 <strong>/news</strong> 指令 → Webhook → Next.js API Route → 即時回覆</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

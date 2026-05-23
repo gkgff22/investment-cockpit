@@ -1,0 +1,56 @@
+<h2>Firstrade 持倉資料 — 資料來源方案</h2>
+<p class="subtitle">Firstrade 沒有官方 API，這是整個系統最關鍵的架構決策。</p>
+
+<div class="options">
+
+  <div class="option" data-choice="csv-upload" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>手動 CSV 匯入</h3>
+      <p>從 Firstrade 後台下載持倉 CSV → 上傳到座艙。<br/>
+      <strong style="color:#4ade80">✓ 安全合法，不需要帳密</strong><br/>
+      <strong style="color:#4ade80">✓ 實作最簡單，最快上線</strong><br/>
+      <span style="color:#f87171">✗ 需要手動更新（每天/每週）</span><br/>
+      <span style="color:#f87171">✗ 不是「即時」</span></p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="scraping" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>自動爬蟲（帳密登入）</h3>
+      <p>用 Puppeteer / Playwright 模擬登入 Firstrade，自動抓取持倉。<br/>
+      <strong style="color:#4ade80">✓ 全自動，接近即時</strong><br/>
+      <span style="color:#f87171">✗ 技術風險高（2FA / CAPTCHA）</span><br/>
+      <span style="color:#f87171">✗ 可能違反 Firstrade ToS</span><br/>
+      <span style="color:#fbbf24">△ 需要安全儲存帳密</span></p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="manual-input" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>手動輸入持倉</h3>
+      <p>在座艙裡直接輸入股票代號、數量、成本。<br/>
+      <strong style="color:#4ade80">✓ 完全獨立，不依賴 Firstrade</strong><br/>
+      <strong style="color:#4ade80">✓ 可以追蹤任何帳戶</strong><br/>
+      <span style="color:#f87171">✗ 需要手動更新買賣紀錄</span><br/>
+      <span style="color:#fbbf24">△ 成本計算要自己維護</span></p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="hybrid" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>混合模式（建議）</h3>
+      <p>手動輸入建倉部位 + 定期 CSV 同步校正，市價即時從市場 API 抓取。<br/>
+      <strong style="color:#4ade80">✓ 即時市價（免費 API）</strong><br/>
+      <strong style="color:#4ade80">✓ 合法安全</strong><br/>
+      <strong style="color:#4ade80">✓ 持倉準確度靠 CSV 校正</strong><br/>
+      <span style="color:#fbbf24">△ 稍微複雜，但最實際</span></p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:20px;">點選你偏好的方案。</p>

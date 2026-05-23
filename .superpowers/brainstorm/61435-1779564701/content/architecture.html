@@ -1,0 +1,74 @@
+<h2>系統架構方案</h2>
+<p class="subtitle">三種方式架設這個座艙，各有取捨。</p>
+
+<div class="options">
+
+  <div class="option" data-choice="vercel-supabase" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Vercel + Supabase（推薦）</h3>
+      <p>
+        <strong>前端：</strong> Next.js 15 App Router on Vercel<br/>
+        <strong>資料庫：</strong> Supabase Postgres（持倉、歷史快照）<br/>
+        <strong>排程：</strong> Vercel Cron Jobs（每小時抓價格/新聞）<br/>
+        <strong>Telegram：</strong> Vercel API Route 作 webhook endpoint<br/>
+        <strong>市場 API 快取：</strong> Supabase 存最新數據<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ 全託管，不需維護伺服器</strong><br/>
+        <strong style="color:#4ade80">✓ Supabase 免費層夠個人用</strong><br/>
+        <strong style="color:#4ade80">✓ Vercel Cron 免費（每日 2 次）或 Hobby $20/月（每小時）</strong><br/>
+        <span style="color:#fbbf24">△ Vercel Cron 免費版只能每天跑，Hobby 才能每小時</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="vercel-only" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>純 Vercel（極簡）</h3>
+      <p>
+        <strong>前端：</strong> Next.js on Vercel<br/>
+        <strong>資料存儲：</strong> Vercel KV（Redis，快取市場數據）<br/>
+        <strong>持倉資料：</strong> Vercel KV JSON blob<br/>
+        <strong>排程：</strong> Vercel Cron Jobs<br/>
+        <strong>Telegram：</strong> Vercel API Route webhook<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ 最少服務，設定最簡單</strong><br/>
+        <span style="color:#f87171">✗ KV 不適合複雜查詢（歷史圖表有限）</span><br/>
+        <span style="color:#f87171">✗ 持倉資料難以做歷史追蹤</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="vercel-railway" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Vercel + Railway</h3>
+      <p>
+        <strong>前端：</strong> Next.js on Vercel<br/>
+        <strong>後端服務：</strong> Railway（Node.js 長駐程式）<br/>
+        <strong>資料庫：</strong> Railway Postgres<br/>
+        <strong>排程：</strong> Railway 裡的 Node-cron（更靈活）<br/>
+        <strong>Telegram：</strong> Railway 的 Bot 服務（長駐，polling 模式）<br/>
+        <br/>
+        <strong style="color:#4ade80">✓ 排程最靈活，可每分鐘執行</strong><br/>
+        <strong style="color:#4ade80">✓ Telegram Bot 可用 polling 不需 webhook</strong><br/>
+        <span style="color:#f87171">✗ 多一個平台要管</span><br/>
+        <span style="color:#fbbf24">△ Railway ~$5/月起</span>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:20px;background:#1e2530;border-radius:8px;padding:16px;">
+  <p class="label">架構示意（方案 A）</p>
+  <div style="margin-top:10px;font-family:monospace;font-size:11px;color:#94a3b8;line-height:1.8;">
+    <span style="color:#60a5fa">瀏覽器</span> → <span style="color:#34d399">Vercel (Next.js)</span> → <span style="color:#a78bfa">Supabase DB</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↑<br/>
+    <span style="color:#f59e0b">Vercel Cron</span> → 抓 Finnhub/FRED/Polygon → 存 Supabase → 觸發 <span style="color:#60a5fa">Telegram Bot</span><br/>
+    <span style="color:#60a5fa">Telegram</span> → webhook → <span style="color:#34d399">Vercel API Route</span> → 回應指令
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px;">點選你的偏好。</p>

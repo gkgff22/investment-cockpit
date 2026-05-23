@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投資座艙 — Dashboard Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d0f14; color: #e2e8f0; font-family: -apple-system, 'SF Pro Display', sans-serif; font-size: 13px; }
+
+  .shell { display: grid; grid-template-columns: 56px 1fr; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: #0a0c10;
+    border-right: 1px solid #1e2530;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 0; gap: 8px;
+  }
+  .logo { width: 32px; height: 32px; background: linear-gradient(135deg,#3b82f6,#8b5cf6); border-radius: 8px; margin-bottom: 16px; display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff; }
+  .nav-icon { width: 36px; height: 36px; border-radius: 8px; display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px; color:#4a5568; transition:all .15s; }
+  .nav-icon.active { background:#1e2530; color:#60a5fa; }
+  .nav-icon:hover { background:#1a1f2a; color:#94a3b8; }
+
+  /* Main */
+  .main { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Topbar */
+  .topbar {
+    background: #0d0f14;
+    border-bottom: 1px solid #1e2530;
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar-title { font-size: 14px; font-weight: 600; color: #f1f5f9; flex: 1; }
+  .pill { background: #1e2530; border-radius: 20px; padding: 4px 12px; font-size: 11px; color: #94a3b8; display:flex;align-items:center;gap:5px; }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .pill-warn { background: #2d1f0e; color: #fbbf24; }
+  .pill-err  { background: #2d1010; color: #f87171; }
+
+  /* Grid */
+  .grid { flex: 1; padding: 16px 20px; display: grid; gap: 12px; overflow-y: auto;
+    grid-template-columns: 1.1fr 0.9fr 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .card { background: #131720; border: 1px solid #1e2530; border-radius: 10px; padding: 14px; }
+  .card-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #4a5568; margin-bottom: 10px; display:flex;align-items:center;justify-content:space-between; }
+  .card-label span { color: #60a5fa; font-size: 9px; cursor:pointer; }
+
+  /* ── Card 1: Portfolio Overview ── */
+  .c-portfolio { grid-column: 1; grid-row: 1; }
+  .port-total { font-size: 28px; font-weight: 300; color: #f1f5f9; letter-spacing: -1px; }
+  .port-delta { font-size: 12px; color: #34d399; margin-top: 2px; }
+  .port-delta.neg { color: #f87171; }
+  .port-bars { display:flex; gap:3px; align-items:flex-end; height: 48px; margin-top: 12px; }
+  .port-bar { border-radius: 3px 3px 0 0; flex: 1; }
+  .port-labels { display:flex; gap:3px; margin-top: 4px; }
+  .port-tick { flex:1; font-size:8px; color:#4a5568; text-align:center; }
+  .holdings { margin-top: 12px; display:flex; flex-direction:column; gap:6px; }
+  .holding-row { display:flex; align-items:center; gap:8px; }
+  .holding-ticker { font-size: 11px; font-weight: 600; color: #f1f5f9; width: 44px; }
+  .holding-bar-wrap { flex:1; background: #1e2530; border-radius: 3px; height: 4px; }
+  .holding-bar { height: 4px; border-radius: 3px; }
+  .holding-val { font-size: 10px; color: #94a3b8; width: 52px; text-align:right; }
+  .holding-pct { font-size: 10px; width: 40px; text-align:right; }
+
+  /* ── Card 2: Sector Heatmap ── */
+  .c-sector { grid-column: 2; grid-row: 1; }
+  .heatmap { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+  .heat-cell { border-radius: 5px; padding: 8px 6px; }
+  .heat-name { font-size: 9px; color: rgba(255,255,255,.7); }
+  .heat-val  { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .heat-tag  { font-size: 8px; margin-top: 1px; opacity: .7; }
+
+  /* ── Card 3: News Feed ── */
+  .c-news { grid-column: 3; grid-row: 1 / 3; }
+  .news-item { border-bottom: 1px solid #1e2530; padding: 9px 0; }
+  .news-item:last-child { border-bottom: none; }
+  .news-tag { display:inline-block; font-size: 8px; padding: 2px 6px; border-radius: 3px; margin-bottom: 4px; font-weight:500; letter-spacing:.5px; }
+  .news-tag.earnings { background:#1e3a2f; color:#34d399; }
+  .news-tag.macro    { background:#2d2a12; color:#fbbf24; }
+  .news-tag.holding  { background:#1a2540; color:#60a5fa; }
+  .news-tag.fed      { background:#2d1a3a; color:#a78bfa; }
+  .news-title { font-size: 11.5px; color: #e2e8f0; line-height: 1.4; }
+  .news-meta  { font-size: 9px; color: #4a5568; margin-top: 3px; }
+
+  /* ── Card 4: Money Flow ── */
+  .c-flow { grid-column: 1 / 3; grid-row: 2; }
+  .flow-wrap { display:flex; gap:6px; margin-top:8px; }
+  .flow-item { flex:1; background:#0d0f14; border-radius:6px; padding:8px 10px; }
+  .flow-ticker { font-size: 10px; font-weight:600; color:#f1f5f9; }
+  .flow-bar-wrap { height: 5px; background:#1e2530; border-radius:3px; margin: 6px 0; }
+  .flow-bar { height:5px; border-radius:3px; }
+  .flow-in  { background: linear-gradient(90deg,#34d399,#10b981); }
+  .flow-out { background: linear-gradient(90deg,#f87171,#ef4444); }
+  .flow-val { font-size: 9px; }
+  .flow-val.in  { color: #34d399; }
+  .flow-val.out { color: #f87171; }
+  .sankey { margin-top: 12px; height: 60px; background:#0d0f14; border-radius:6px; padding:8px; display:flex;align-items:center;justify-content:center; }
+  .sankey-label { font-size:10px; color:#4a5568; }
+
+  /* ── Card 5: FED + Calendar ── */
+  .c-calendar { grid-column: 3; grid-row: 3; }
+  .fed-countdown { display:flex; gap:8px; margin-bottom:12px; }
+  .fed-box { flex:1; background:#1a1040; border:1px solid #2d1f60; border-radius:6px; padding:8px; text-align:center; }
+  .fed-num { font-size:20px; font-weight:300; color:#a78bfa; }
+  .fed-unit { font-size:8px; color:#6b7280; }
+  .cal-items { display:flex;flex-direction:column;gap:5px; }
+  .cal-item { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid #1e2530; }
+  .cal-item:last-child { border-bottom:none; }
+  .cal-date { font-size:9px; color:#60a5fa; width:36px; }
+  .cal-name { font-size:10px; color:#e2e8f0; flex:1; }
+  .cal-type { font-size:8px; padding:2px 5px; border-radius:3px; }
+  .cal-type.earnings { background:#1e3a2f; color:#34d399; }
+  .cal-type.macro    { background:#2d2a12; color:#fbbf24; }
+  .cal-type.fed      { background:#2d1a3a; color:#a78bfa; }
+
+  /* ── Card 6: Telegram Status ── */
+  .c-telegram { grid-column: 1 / 3; grid-row: 3; }
+  .tg-row { display:flex; align-items:center; gap:10px; padding: 6px 0; border-bottom:1px solid #1e2530; }
+  .tg-row:last-child { border-bottom:none; }
+  .tg-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+  .tg-dot.on  { background:#34d399; }
+  .tg-dot.off { background:#4a5568; }
+  .tg-label { font-size:11px; color:#e2e8f0; flex:1; }
+  .tg-val   { font-size:10px; color:#4a5568; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">艙</div>
+    <div class="nav-icon active" title="總覽">⊞</div>
+    <div class="nav-icon" title="總經指標">📈</div>
+    <div class="nav-icon" title="新聞">📰</div>
+    <div class="nav-icon" title="Telegram">✈</div>
+    <div style="flex:1"></div>
+    <div class="nav-icon" title="設定">⚙</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title">投資監控座艙</div>
+      <div class="pill"><div class="dot"></div>即時更新</div>
+      <div class="pill pill-warn">⚠ FED 28天後</div>
+      <div class="pill">最後同步 14:32</div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid">
+
+      <!-- 1. Portfolio Overview -->
+      <div class="card c-portfolio">
+        <div class="card-label">持倉總覽 <span>匯入 CSV ↑</span></div>
+        <div class="port-total">$124,382</div>
+        <div class="port-delta">▲ +$2,847 &nbsp;+2.34% 今日</div>
+        <div class="port-bars" style="margin-top:12px;">
+          <div class="port-bar" style="background:#3b82f6;height:80%;"></div>
+          <div class="port-bar" style="background:#8b5cf6;height:55%;"></div>
+          <div class="port-bar" style="background:#10b981;height:40%;"></div>
+          <div class="port-bar" style="background:#f59e0b;height:30%;"></div>
+          <div class="port-bar" style="background:#ef4444;height:20%;"></div>
+          <div class="port-bar" style="background:#06b6d4;height:15%;"></div>
+        </div>
+        <div class="port-labels">
+          <div class="port-tick">科技</div>
+          <div class="port-tick">金融</div>
+          <div class="port-tick">醫療</div>
+          <div class="port-tick">消費</div>
+          <div class="port-tick">能源</div>
+          <div class="port-tick">其他</div>
+        </div>
+        <div class="holdings">
+          <div class="holding-row">
+            <div class="holding-ticker">NVDA</div>
+            <div class="holding-bar-wrap"><div class="holding-bar" style="width:72%;background:#3b82f6;"></div></div>
+            <div class="holding-val">$28,400</div>
+            <div class="holding-pct" style="color:#34d399">+4.2%</div>
+          </div>
+          <div class="holding-row">
+            <div class="holding-ticker">AAPL</div>
+            <div class="holding-bar-wrap"><div class="holding-bar" style="width:55%;background:#8b5cf6;"></div></div>
+            <div class="holding-val">$21,800</div>
+            <div class="holding-pct" style="color:#34d399">+1.1%</div>
+          </div>
+          <div class="holding-row">
+            <div class="holding-ticker">MSFT</div>
+            <div class="holding-bar-wrap"><div class="holding-bar" style="width:40%;background:#10b981;"></div></div>
+            <div class="holding-val">$15,900</div>
+            <div class="holding-pct" style="color:#f87171">-0.3%</div>
+          </div>
+          <div class="holding-row">
+            <div class="holding-ticker">SPY</div>
+            <div class="holding-bar-wrap"><div class="holding-bar" style="width:30%;background:#f59e0b;"></div></div>
+            <div class="holding-val">$11,700</div>
+            <div class="holding-pct" style="color:#34d399">+0.8%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Sector Heatmap -->
+      <div class="card c-sector">
+        <div class="card-label">板塊擁擠度</div>
+        <div class="heatmap">
+          <div class="heat-cell" style="background:#7f1d1d;">
+            <div class="heat-name">科技</div>
+            <div class="heat-val" style="color:#fca5a5;">極高</div>
+            <div class="heat-tag" style="color:#fca5a5;">88分位</div>
+          </div>
+          <div class="heat-cell" style="background:#78350f;">
+            <div class="heat-name">金融</div>
+            <div class="heat-val" style="color:#fcd34d;">偏高</div>
+            <div class="heat-tag" style="color:#fcd34d;">72分位</div>
+          </div>
+          <div class="heat-cell" style="background:#14532d;">
+            <div class="heat-name">醫療</div>
+            <div class="heat-val" style="color:#86efac;">低</div>
+            <div class="heat-tag" style="color:#86efac;">28分位</div>
+          </div>
+          <div class="heat-cell" style="background:#164e63;">
+            <div class="heat-name">公用</div>
+            <div class="heat-val" style="color:#67e8f9;">極低</div>
+            <div class="heat-tag" style="color:#67e8f9;">12分位</div>
+          </div>
+          <div class="heat-cell" style="background:#1e3a5f;">
+            <div class="heat-name">消費</div>
+            <div class="heat-val" style="color:#93c5fd;">中</div>
+            <div class="heat-tag" style="color:#93c5fd;">50分位</div>
+          </div>
+          <div class="heat-cell" style="background:#1e293b;">
+            <div class="heat-name">能源</div>
+            <div class="heat-val" style="color:#94a3b8;">中低</div>
+            <div class="heat-tag" style="color:#94a3b8;">38分位</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. News Feed (tall) -->
+      <div class="card c-news">
+        <div class="card-label">持倉相關新聞</div>
+        <div class="news-item">
+          <div class="news-tag earnings">AAPL 財報</div>
+          <div class="news-title">Apple Q3 財報週四公布，分析師預期 EPS $1.34，營收 893億</div>
+          <div class="news-meta">Reuters · 2小時前</div>
+        </div>
+        <div class="news-item">
+          <div class="news-tag macro">總經</div>
+          <div class="news-title">CPI 數據優於預期，年增 2.9%，Fed 降息預期升溫</div>
+          <div class="news-meta">Bloomberg · 4小時前</div>
+        </div>
+        <div class="news-item">
+          <div class="news-tag holding">NVDA</div>
+          <div class="news-title">輝達 H200 供應鏈產能滿載，GB200 出貨時程確認 Q4</div>
+          <div class="news-meta">DigiTimes · 5小時前</div>
+        </div>
+        <div class="news-item">
+          <div class="news-tag fed">FED</div>
+          <div class="news-title">Fed 鷹派委員 Waller 暗示若通膨持穩，7月可能降息</div>
+          <div class="news-meta">WSJ · 6小時前</div>
+        </div>
+        <div class="news-item">
+          <div class="news-tag holding">MSFT</div>
+          <div class="news-title">Microsoft Azure AI 客戶成長 46%，雲端業務持續超預期</div>
+          <div class="news-meta">CNBC · 8小時前</div>
+        </div>
+        <div class="news-item">
+          <div class="news-tag macro">總經</div>
+          <div class="news-title">美國非農新增 19.2萬，略低預期，薪資增長放緩</div>
+          <div class="news-meta">MarketWatch · 1天前</div>
+        </div>
+      </div>
+
+      <!-- 4. Money Flow -->
+      <div class="card c-flow">
+        <div class="card-label">ETF 資金流向</div>
+        <div class="flow-wrap">
+          <div class="flow-item">
+            <div class="flow-ticker">SPY</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-in" style="width:82%;"></div></div>
+            <div class="flow-val in">流入 +$4.2B</div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-ticker">QQQ</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-in" style="width:68%;"></div></div>
+            <div class="flow-val in">流入 +$2.8B</div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-ticker">HYG</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-out" style="width:45%;"></div></div>
+            <div class="flow-val out">流出 -$1.1B</div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-ticker">IEF</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-out" style="width:30%;"></div></div>
+            <div class="flow-val out">流出 -$0.7B</div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-ticker">GLD</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-in" style="width:55%;"></div></div>
+            <div class="flow-val in">流入 +$1.5B</div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-ticker">XLK</div>
+            <div class="flow-bar-wrap"><div class="flow-bar flow-in" style="width:90%;"></div></div>
+            <div class="flow-val in">流入 +$5.1B</div>
+          </div>
+        </div>
+        <div class="sankey">
+          <div class="sankey-label">板塊輪動桑基圖（資料載入中...）</div>
+        </div>
+      </div>
+
+      <!-- 5. FED Calendar -->
+      <div class="card c-calendar">
+        <div class="card-label">重要日曆</div>
+        <div class="fed-countdown">
+          <div class="fed-box">
+            <div class="fed-num">28</div>
+            <div class="fed-unit">天 · FOMC</div>
+          </div>
+          <div class="fed-box">
+            <div class="fed-num">3</div>
+            <div class="fed-unit">天 · 財報</div>
+          </div>
+          <div class="fed-box">
+            <div class="fed-num">8</div>
+            <div class="fed-unit">天 · CPI</div>
+          </div>
+        </div>
+        <div class="cal-items">
+          <div class="cal-item">
+            <div class="cal-date">5/27</div>
+            <div class="cal-name">AAPL 財報 Q3</div>
+            <div class="cal-type earnings">財報</div>
+          </div>
+          <div class="cal-item">
+            <div class="cal-date">6/01</div>
+            <div class="cal-name">CPI 年增率公布</div>
+            <div class="cal-type macro">總經</div>
+          </div>
+          <div class="cal-item">
+            <div class="cal-date">6/18</div>
+            <div class="cal-name">FOMC 利率決策</div>
+            <div class="cal-type fed">FED</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Telegram -->
+      <div class="card c-telegram">
+        <div class="card-label">Telegram 推播狀態</div>
+        <div class="tg-row">
+          <div class="tg-dot on"></div>
+          <div class="tg-label">財報前 24hr 提醒</div>
+          <div class="tg-val">AAPL 明天觸發</div>
+        </div>
+        <div class="tg-row">
+          <div class="tg-dot on"></div>
+          <div class="tg-label">持倉大跌警報 (&gt;3%)</div>
+          <div class="tg-val">監控中</div>
+        </div>
+        <div class="tg-row">
+          <div class="tg-dot on"></div>
+          <div class="tg-label">FED 前 48hr 提醒</div>
+          <div class="tg-val">6/16 觸發</div>
+        </div>
+        <div class="tg-row">
+          <div class="tg-dot off"></div>
+          <div class="tg-label">每日早報（08:30）</div>
+          <div class="tg-val">已關閉</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

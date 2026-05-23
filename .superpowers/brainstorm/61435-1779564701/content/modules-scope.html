@@ -1,0 +1,80 @@
+<h2>功能模組範圍確認</h2>
+<p class="subtitle">選出你想在 <strong>第一版（MVP）</strong> 就要有的功能。其他的之後加。可以多選。</p>
+
+<div class="options" data-multiselect>
+
+  <div class="option" data-choice="portfolio-overview" onclick="toggleSelect(this)">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>持倉總覽</h3>
+      <p>Firstrade 持倉列表、P&L、板塊分布圓餅圖、成本 vs 市值。CSV 匯入 + 手動輸入。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="macro-dashboard" onclick="toggleSelect(this)">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>總經指標儀表</h3>
+      <p>Fed 利率、CPI、GDP、失業率、殖利率曲線、恐慌指數（VIX）。資料來源：FRED API。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="news-feed" onclick="toggleSelect(this)">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>持倉相關新聞推送</h3>
+      <p>根據你持有的股票，自動過濾相關新聞。財報日期倒數、分析師評級變動。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="fed-calendar" onclick="toggleSelect(this)">
+    <div class="letter">4</div>
+    <div class="content">
+      <h3>FED 會議倒數 + 重要日曆</h3>
+      <p>FOMC 會議日期、財報週日曆、CPI/PPI 公布日、非農就業數據。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="sector-heat" onclick="toggleSelect(this)">
+    <div class="letter">5</div>
+    <div class="content">
+      <h3>板塊擁擠度 / 熱力圖</h3>
+      <p>各大板塊資金集中程度、相對強弱。識別哪裡資金過熱、哪裡被忽視。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="river-chart" onclick="toggleSelect(this)">
+    <div class="letter">6</div>
+    <div class="content">
+      <h3>金融指標河流圖</h3>
+      <p>多個總經指標隨時間的流動視覺化（StreamGraph）。觀察週期輪動趨勢。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="money-flow" onclick="toggleSelect(this)">
+    <div class="letter">7</div>
+    <div class="content">
+      <h3>資金流向圖</h3>
+      <p>ETF 資金流入/流出（IEI/HYG/SPY/QQQ 等）、板塊輪動桑基圖。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="ai-decision" onclick="toggleSelect(this)">
+    <div class="letter">8</div>
+    <div class="content">
+      <h3>AI 綜合決策建議</h3>
+      <p>綜合持倉 + 總經 + 板塊擁擠 + 新聞，由 Claude API 生成持倉建議與風險提示。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="telegram-bot" onclick="toggleSelect(this)">
+    <div class="letter">9</div>
+    <div class="content">
+      <h3>Telegram 推播機器人</h3>
+      <p>財報前提醒、FED 前提醒、持倉大跌警報、AI 每日早報（可選）。</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:20px;">多選。MVP 建議選 3–5 個，其他可以 v2 加入。</p>
