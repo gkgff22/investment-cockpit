@@ -1,10 +1,6 @@
 {
   "crons": [
-    { "path": "/api/cron/price-sync",   "schedule": "0 * * * *"   },
-    { "path": "/api/cron/news-fetch",   "schedule": "0 * * * *"   },
-    { "path": "/api/cron/sector-flow",  "schedule": "0 */6 * * *" },
     { "path": "/api/cron/macro-fetch",  "schedule": "0 9 * * *"   },
-    { "path": "/api/cron/alert-check",  "schedule": "0 * * * *"   },
     { "path": "/api/cron/calendar-sync","schedule": "0 9 * * 1"   }
   ]
 }
