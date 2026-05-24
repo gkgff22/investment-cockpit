@@ -12,7 +12,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Delete existing holdings and replace with import
-  await supabase.from('holdings').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+  const { error: deleteError } = await supabase.from('holdings').delete().neq('id', '00000000-0000-0000-0000-000000000000')
+  if (deleteError) return Response.json({ error: deleteError.message }, { status: 500 })
 
   const { error } = await supabase.from('holdings').insert(parsed)
   if (error) return Response.json({ error: error.message }, { status: 500 })

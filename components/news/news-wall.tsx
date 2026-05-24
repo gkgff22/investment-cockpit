@@ -18,8 +18,9 @@ export function NewsWall() {
   const [items, setItems] = useState<NewsItem[]>([])
 
   useEffect(() => {
-    const params = category !== 'all' ? `?category=${category}` : ''
-    fetch(`/api/news${params}&limit=30`).then(r => r.json()).then(setItems)
+    const params = new URLSearchParams({ limit: '30' })
+    if (category !== 'all') params.set('category', category)
+    fetch(`/api/news?${params}`).then(r => r.json()).then(setItems)
   }, [category])
 
   return (

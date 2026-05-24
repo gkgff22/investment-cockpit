@@ -87,5 +87,30 @@ export async function runAlertCheck(): Promise<{ fired: number }> {
     }
   }
 
+  // 4. FED eve alert
+  const fedAlert = alerts.find(a => a.type === 'fed_eve')
+  if (fedAlert && isCooledDown(fedAlert.last_fired_at)) {
+    const hoursWindow = (fedAlert.condition as { hours_before: number }).hours_before ?? 48
+    const windowEnd = new Date(Date.now() + hoursWindow * 3600 * 1000)
+    const today = new Date().toISOString().split('T')[0]
+    const windowDate = windowEnd.toISOString().split('T')[0]
+
+    const { data: events } = await supabase
+      .from('events_calendar')
+      .select('*')
+      .eq('type', 'fed')
+      .eq('notified', false)
+      .gte('event_date', today)
+      .lte('event_date', windowDate)
+
+    for (const event of events ?? []) {
+      await fireAlert(supabase, fedAlert.id,
+        `🏦 ${event.title} · ${event.event_date}`
+      )
+      await supabase.from('events_calendar').update({ notified: true }).eq('id', event.id)
+      fired++
+    }
+  }
+
   return { fired }
 }
